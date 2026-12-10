@@ -391,21 +391,66 @@ function initNotifications() {
   // ==========================================
   let lastFocused = null;
 
-  function initLogoutModal() {
-    $('tms-logout-cancel').addEventListener('click', closeLogoutModal);
-    $('tms-logout-confirm').addEventListener('click', confirmLogout);
-    document.querySelectorAll('[data-close-modal]').forEach((el) => el.addEventListener('click', closeLogoutModal));
+  
+function initLogoutModal() {
+    // Sidebar Logout button
+    const sidebarLogoutBtn = $('tms-sidebar-logout-btn');
 
-    // Keep Tab focus inside the modal while it is open
-    $('tms-logout-modal').addEventListener('keydown', (e) => {
-      if (e.key !== 'Tab') return;
-      const focusables = $('tms-logout-modal').querySelectorAll('button');
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    if (sidebarLogoutBtn) {
+        sidebarLogoutBtn.addEventListener('click', () => {
+            closeMobileSidebar();
+            closeProfileDropdown();
+            openLogoutModal();
+        });
+    }
+
+    // Existing profile dropdown Logout button
+    $('tms-logout-btn').addEventListener('click', () => {
+        closeProfileDropdown();
+        openLogoutModal();
     });
-  }
+
+    // Cancel button
+    $('tms-logout-cancel').addEventListener(
+        'click',
+        closeLogoutModal
+    );
+
+    // Confirm Logout button
+    $('tms-logout-confirm').addEventListener(
+        'click',
+        confirmLogout
+    );
+
+    // Close modal when clicking the overlay
+    document.querySelectorAll('[data-close-modal]')
+        .forEach((el) => {
+            el.addEventListener('click', closeLogoutModal);
+        });
+
+    // Keep keyboard focus inside the modal
+    $('tms-logout-modal').addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+
+        const focusables =
+            $('tms-logout-modal').querySelectorAll('button');
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (
+            !e.shiftKey &&
+            document.activeElement === last
+        ) {
+            e.preventDefault();
+            first.focus();
+        }
+    });
+}
+
 
   const isLogoutModalOpen = () => !$('tms-logout-modal').hidden;
 

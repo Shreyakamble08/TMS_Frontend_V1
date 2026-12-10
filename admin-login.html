@@ -10,6 +10,9 @@
     <meta name="description" content="Transport Management System Admin Login" />
     <meta name="theme-color" content="#601D49" />
 
+    <!-- Toastify CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" />
+
     <title>Admin Login | TMS</title>
 
     <!-- ==========================================
@@ -47,6 +50,8 @@
     <!-- ==========================================
          LOGIN JAVASCRIPT
     =========================================== -->
+    <!-- Toastify JS -->
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <script src="admin-login.js" defer></script>
 </head>
 
@@ -192,12 +197,6 @@
                             <p id="password-error" class="field-error hidden mt-1.5 text-xs text-red-600" role="alert">
                             </p>
                         </div>
-
-                        <!-- ==================================
-                             LOGIN STATUS MESSAGE
-                        =================================== -->
-                        <div id="form-status" class="form-status hidden mb-4 rounded-lg px-3 py-2 text-xs" role="status"
-                            aria-live="polite"></div>
 
                         <!-- ==================================
                              LOGIN BUTTON

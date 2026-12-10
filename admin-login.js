@@ -23,7 +23,6 @@ const eyeOpen = document.getElementById("eye-open");
 const eyeClosed = document.getElementById("eye-closed");
 const phoneError = document.getElementById("phone-error");
 const passwordError = document.getElementById("password-error");
-const formStatus = document.getElementById("form-status");
 const loginBtn = document.getElementById("login-btn");
 
 // ==============================================
@@ -39,27 +38,50 @@ function clearError(element) {
     element.classList.add("hidden");
 }
 
-// ==============================================
-// UTILITY: SHOW FORM STATUS (success / failure)
-// ==============================================
-function showStatus(message, type) {
-    formStatus.textContent = message;
-    formStatus.classList.remove("hidden", "bg-red-50", "text-red-700", "border", "border-red-200",
-        "bg-green-50", "text-green-700", "border-green-200");
 
-    if (type === "error") {
-        formStatus.classList.add("bg-red-50", "text-red-700", "border", "border-red-200");
-    } else if (type === "success") {
-        formStatus.classList.add("bg-green-50", "text-green-700", "border", "border-green-200");
-    }
+// ==============================================
+// UTILITY: TOASTIFY NOTIFICATIONS
+// ==============================================
+
+// Success Toast
+function showSuccessToast(message) {
+    Toastify({
+        text: message,
+        duration: 3000,
+        gravity: "top",
+        position: "right",
+        close: true,
+        stopOnFocus: true,
+        className: "toast-success"
+    }).showToast();
 }
 
-function clearStatus() {
-    formStatus.textContent = "";
-    formStatus.classList.add("hidden");
-    formStatus.classList.remove("bg-red-50", "text-red-700", "border", "border-red-200",
-        "bg-green-50", "text-green-700", "border-green-200");
+// Error Toast
+function showErrorToast(message) {
+    Toastify({
+        text: message,
+        duration: 3500,
+        gravity: "top",
+        position: "right",
+        close: true,
+        stopOnFocus: true,
+        className: "toast-error"
+    }).showToast();
 }
+
+// Warning Toast
+function showWarningToast(message) {
+    Toastify({
+        text: message,
+        duration: 3000,
+        gravity: "top",
+        position: "right",
+        close: true,
+        stopOnFocus: true,
+        className: "toast-warning"
+    }).showToast();
+}
+
 
 // ==============================================
 // PASSWORD VISIBILITY TOGGLE
@@ -128,7 +150,6 @@ loginForm.addEventListener("submit", function (event) {
 
     clearError(phoneError);
     clearError(passwordError);
-    clearStatus();
 
     const phone = phoneInput.value;
     const password = passwordInput.value;
@@ -147,9 +168,10 @@ loginForm.addEventListener("submit", function (event) {
         isValid = false;
     }
 
-    if (!isValid) {
-        return;
-    }
+   if (!isValid) {
+    showWarningToast("Please correct the highlighted fields.");
+    return;
+}
 
     loginBtn.disabled = true;
     loginBtn.textContent = "Signing in…";
@@ -157,24 +179,39 @@ loginForm.addEventListener("submit", function (event) {
     setTimeout(function () {
         const result = authenticateUser(phone, password);
 
-        if (result.success) {
-            showStatus(result.message, "success");
-            loginBtn.textContent = "Success!";
+        
+if (result.success) {
+    showSuccessToast(result.message);
 
-            // --------------------------------------------------
-            // UPDATED REDIRECT: Point to admin-template.html
-            // --------------------------------------------------
-            const REDIRECT_URL = "/pages/dashboard/dashboard.html"; // Update this to the actual admin dashboard URL
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Success!";
 
-            setTimeout(function () {
-                window.location.href = REDIRECT_URL;
-            }, 900);
-        } else {
-            showStatus(result.message, "error");
-            loginBtn.disabled = false;
-            loginBtn.textContent = "Login";
-            phoneInput.focus();
-        }
+    // Redirect to Admin Dashboard
+    const REDIRECT_URL = "/pages/dashboard/dashboard.html";
+
+    setTimeout(function () {
+        window.location.href = REDIRECT_URL;
+    }, 1200);
+
+} else {
+    showErrorToast(result.message);
+
+    loginBtn.disabled = false;
+    loginBtn.innerHTML = `
+        <span>Login</span>
+        <svg class="h-[17px] w-[17px]" viewBox="0 0 24 24"
+            fill="none" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round" />
+        </svg>
+    `;
+
+    phoneInput.focus();
+}
+
     }, 400);
 });
 
@@ -183,10 +220,8 @@ loginForm.addEventListener("submit", function (event) {
 // ==============================================
 phoneInput.addEventListener("input", function () {
     clearError(phoneError);
-    clearStatus();
 });
 
 passwordInput.addEventListener("input", function () {
     clearError(passwordError);
-    clearStatus();
 });
